@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Load Balancer Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body style="text-align:center; font-family:Arial;">
+
+<h1>⚖️ Load Balancer Dashboard</h1>
+
+<button onclick="sendRequest()">Send Request</button>
+
+<h2 id="result"></h2>
+
+<canvas id="myChart" width="400" height="200"></canvas>
+
+<script>
+let chart;
+
+function createChart(data) {
+    const ctx = document.getElementById('myChart').getContext('2d');
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(data),
+            datasets: [{
+                label: 'Server Load (Users)',
+                data: Object.values(data)
+            }]
+        }
+    });
+}
+
+function updateChart() {
+    fetch('/data')
+    .then(res => res.json())
+    .then(data => createChart(data));
+}
+
+function sendRequest() {
+    fetch('/request')
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("result").innerText = data;
+        updateChart();
+    });
+}
+
+// Load chart initially
+updateChart();
+</script>
+
+</body>
+</html>
